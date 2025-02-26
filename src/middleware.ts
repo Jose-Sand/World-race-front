@@ -21,6 +21,14 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(new URL('/auth/login', req.nextUrl))
   }
 
+  // 5. Redirect to /dashboard if the user is authenticated
+  if (
+    isPublicRoute &&
+    session?.user_id &&
+    !req.nextUrl.pathname.startsWith('/')
+  ) {
+    return NextResponse.redirect(new URL('/', req.nextUrl))
+  }
 
   return NextResponse.next()
 }
