@@ -4,9 +4,9 @@ import Select from "react-select";
 import { loadStripe } from "@stripe/stripe-js";
 
 const stripePromise = loadStripe("TU_CLAVE_PUBLICA_STRIPE"); // ⚡ Reemplaza con tu clave pública
-
+type SelectedCountryType = { value: string; label: string; amount: number };
 export default function Home() {
-  const [selectedCountry, setSelectedCountry] = useState(null);
+  const [selectedCountry, setSelectedCountry] = useState<SelectedCountryType | null>(null);
 
   const initialRanking = [
     { value: "United States", label: "United States 🇺🇸", amount: 50000 },
