@@ -1,41 +1,61 @@
 "use client";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Select from "react-select";
 import { loadStripe } from "@stripe/stripe-js";
+import { config } from "@/utils/config";
+import { CheckoutResponse, Countries, CountryTable } from "./lib/definitions";
 
-const stripePromise = loadStripe("TU_CLAVE_PUBLICA_STRIPE"); // ⚡ Reemplaza con tu clave pública
+const stripePromise = loadStripe(config.stripeSecretKey); // ⚡ Reemplaza con tu clave pública
 type SelectedCountryType = { value: string; label: string; amount: number };
 export default function Home() {
   const [selectedCountry, setSelectedCountry] = useState<SelectedCountryType | null>(null);
+  const [amount, setAmount] = useState<number>(0);
+  const [countriesTable, setCountriesTable] = useState<CountryTable[]>([]);
+  const [countries, setCountries] = useState<CountryTable[]>([]);
 
-  const initialRanking = [
-    { value: "United States", label: "United States 🇺🇸", amount: 50000 },
-    { value: "Germany", label: "Germany 🇩🇪", amount: 40000 },
-    { value: "Canada", label: "Canada 🇨🇦", amount: 30000 },
-    { value: "United Kingdom", label: "United Kingdom 🇬🇧", amount: 25000 },
-    { value: "France", label: "France 🇫🇷", amount: 20000 },
-    { value: "India", label: "India 🇮🇳", amount: 15000 },
-    { value: "Brazil", label: "Brazil 🇧🇷", amount: 10000 },
-    { value: "Mexico", label: "Mexico 🇲🇽", amount: 8000 },
-    { value: "Japan", label: "Japan 🇯🇵", amount: 6000 },
-    { value: "Australia", label: "Australia 🇦🇺", amount: 5000 },
-  ];
+  const loadCountriesTable = useCallback(async ()=>{
+    const response = await fetch(`${config.worldApi}/countries/first-ten`);
+    const data = await response.json() as Countries[];
+    const countries = data.map(c => ({
+      value: `${c.id}`,
+      label: c.name,
+      amount: Number(c.amount)
+    }))
+    setCountriesTable(countries);
+  },[])
 
-  const sortedRanking = [...initialRanking].sort((a, b) => b.amount - a.amount);
+  const loadCountries = useCallback(async ()=>{
+    const response = await fetch(`${config.worldApi}/countries`);
+    const data = await response.json() as Countries[];
+    const countriesAux = data.map(c => ({
+      value: `${c.id}`,
+      label: c.name,
+      amount: Number(c.amount)
+    }));
+    setCountries(countriesAux);
+  }, [])
+  useEffect(()=>{
+    loadCountriesTable();
+    loadCountries();
+  }, [loadCountriesTable, loadCountries]);
+
 
   // 🏦 Función para redirigir a Stripe Checkout
   const handleDonate = async () => {
     if (!selectedCountry) return;
+    if(amount < 1) return;
 
     const stripe = await stripePromise;
     const response = await fetch("/api/checkout", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ country: selectedCountry.value }),
+      body: JSON.stringify({ country: selectedCountry.value, amount }),
     });
-
-    const session = await response.json();
-    await stripe?.redirectToCheckout({ sessionId: session.id });
+    if(!response.ok) {
+      return;
+    }
+    const session = await response.json() as CheckoutResponse;
+    await stripe?.redirectToCheckout({ sessionId: session.stripeSessionId });
   };
 
   return (
@@ -53,11 +73,33 @@ export default function Home() {
         </label>
         <Select
           id="country"
-          options={initialRanking}
+          options={countries}
           value={selectedCountry}
           onChange={setSelectedCountry}
           placeholder="Search for a country..."
           className="text-black"
+        />
+      </div>
+
+      <div className="mt-4 w-64">
+        <label htmlFor="country" className="block text-lg mb-2">
+          Amount
+        </label>
+        <input
+          type="text"
+          id="amount"
+          value={`${amount}`}
+          onChange={(e) => {
+            if (!e.target.value) {
+              setAmount(0);
+              return;
+            }
+            if(isNaN(Number(e.target.value))) return;
+            setAmount(Number(e.target.value))
+          }}
+          placeholder="Enter the amount..."
+          className="w-full px-3 py-2 rounded-lg bg-gray-800 text-white
+          focus:outline-none focus:ring focus:border-blue-300"
         />
       </div>
 
@@ -71,7 +113,7 @@ export default function Home() {
 
       <h2 className="mt-6 text-2xl font-semibold">🌍 Global Ranking</h2>
       <div className="mt-4 w-full max-w-md">
-        {sortedRanking.map((country, index) => (
+        {countriesTable.map((country, index) => (
           <div
             key={country.value}
             className={`flex justify-between p-2 my-1 rounded-lg ${
