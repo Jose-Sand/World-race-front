@@ -32,3 +32,35 @@ export type SignInResponse = {
   token: string;
   id: string;
 }
+
+export type CheckoutResponse = {
+  message: string;
+  amount: number;
+  currency: string;
+  stripePriceId: string;
+  stripeSessionId: string;
+  user: User;
+  id: number;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: null;
+}
+
+interface User {
+  id: string;
+}
+
+
+export type Countries = {
+  id: number;
+  sortname: string;
+  name: string;
+  phonecode: string;
+  amount: string;
+}
+
+export type CountryTable = {
+  value: string;
+  label: string;
+  amount: number;
+}
