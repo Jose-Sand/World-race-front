@@ -5,6 +5,7 @@ import { loadStripe } from "@stripe/stripe-js";
 import { config } from "@/utils/config";
 import { CheckoutResponse, Countries, CountryTable } from "./lib/definitions";
 import { socket } from "@/socket";
+import { countriesFlags } from "@/utils/icon";
 
 const stripePromise = loadStripe(config.stripeSecretKey); // ⚡ Reemplaza con tu clave pública
 type SelectedCountryType = { value: string; label: string; amount: number };
@@ -19,22 +20,31 @@ export default function Home() {
   const loadCountriesTable = useCallback(async ()=>{
     const response = await fetch(`${config.worldApi}/countries/first-ten`);
     const data = await response.json() as Countries[];
-    const countries = data.map(c => ({
-      value: `${c.id}`,
-      label: c.name,
-      amount: Number(c.amount)
-    }))
+    const countries = data.map(c => {
+      const emojiAux = countriesFlags.find(f => f.countryCode.toString() === c.phonecode)?.emoji;
+      const emoji = emojiAux ? emojiAux : '';
+      return {
+        value: `${c.id}`,
+        label: c.name + " " +  emoji,
+        amount: Number(c.amount),
+        code: c.phonecode,
+      }
+    })
     setCountriesTable(countries);
   },[])
 
   const loadCountries = useCallback(async ()=>{
     const response = await fetch(`${config.worldApi}/countries`);
     const data = await response.json() as Countries[];
-    const countriesAux = data.map(c => ({
-      value: `${c.id}`,
-      label: c.name,
-      amount: Number(c.amount)
-    }));
+    const countriesAux = data.map(c => {
+      const emojiAux = countriesFlags.find(f => f.countryCode.toString() === c.phonecode)?.emoji;
+      const emoji = emojiAux ? emojiAux : '';
+      return {
+        value: `${c.id}`,
+        label: c.name + " " + emoji,
+        amount: Number(c.amount)
+      }
+    });
     setCountries(countriesAux);
   }, [])
 

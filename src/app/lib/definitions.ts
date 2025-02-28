@@ -63,4 +63,5 @@ export type CountryTable = {
   value: string;
   label: string;
   amount: number;
+  code?: string;
 }
