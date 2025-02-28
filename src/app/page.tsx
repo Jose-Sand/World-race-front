@@ -4,6 +4,7 @@ import Select from "react-select";
 import { loadStripe } from "@stripe/stripe-js";
 import { config } from "@/utils/config";
 import { CheckoutResponse, Countries, CountryTable } from "./lib/definitions";
+import { socket } from "@/socket";
 
 const stripePromise = loadStripe(config.stripeSecretKey); // ⚡ Reemplaza con tu clave pública
 type SelectedCountryType = { value: string; label: string; amount: number };
@@ -12,6 +13,8 @@ export default function Home() {
   const [amount, setAmount] = useState<number>(0);
   const [countriesTable, setCountriesTable] = useState<CountryTable[]>([]);
   const [countries, setCountries] = useState<CountryTable[]>([]);
+  const [isConnected, setIsConnected] = useState(false);
+  const [transport, setTransport] = useState("N/A");
 
   const loadCountriesTable = useCallback(async ()=>{
     const response = await fetch(`${config.worldApi}/countries/first-ten`);
@@ -34,6 +37,37 @@ export default function Home() {
     }));
     setCountries(countriesAux);
   }, [])
+
+  useEffect(() => {
+    if (socket.connected) {
+      onConnect();
+    }
+
+    function onConnect() {
+      setIsConnected(true);
+      setTransport(socket.io.engine.transport.name);
+
+      socket.io.engine.on("upgrade", (transport) => {
+        setTransport(transport.name);
+      });
+      console.log("Connected");
+    }
+
+    function onDisconnect() {
+      setIsConnected(false);
+      setTransport("N/A");
+      console.log("disconnected")
+    }
+
+    socket.on("connect", onConnect);
+    socket.on("disconnect", onDisconnect);
+    socket.on("refresh", loadCountriesTable);
+
+    return () => {
+      socket.off("connect", onConnect);
+      socket.off("disconnect", onDisconnect);
+    };
+  }, []);
   useEffect(()=>{
     loadCountriesTable();
     loadCountries();
@@ -128,6 +162,10 @@ export default function Home() {
             <span>${country.amount.toLocaleString()}</span>
           </div>
         ))}
+        <div className="invisible">
+          <p>Status: { isConnected ? "connected" : "disconnected" }</p>
+          <p>Transport: { transport }</p>
+        </div>
       </div>
     </div>
   );

@@ -1,7 +1,10 @@
 "use client";
 
-export default function SuccessPage() {
+import { useParams } from "next/navigation";
 
+export default function SuccessPage() {
+  const params = useParams();
+  console.log('session', params.session);
 
   const handleDownload = () => {
     // Simula la descarga del recibo en PDF
