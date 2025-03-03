@@ -1,7 +1,10 @@
+import { useAuth } from "@/context/auth.context";
 import Link from "next/link";
 import { useState } from "react";
 
-const Navbar = ({ isAuthenticated, onLogout }) => {
+
+const Navbar = () => {
+  const {isAuthenticated, logout} = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -15,14 +18,14 @@ const Navbar = ({ isAuthenticated, onLogout }) => {
         <div className="flex md:order-2 space-x-3 md:space-x-0 rtl:space-x-reverse">
           {isAuthenticated ? (
             <button
-              onClick={onLogout}
+              onClick={logout}
               className="text-white bg-red-600 hover:bg-red-700 focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg text-sm px-4 py-2 text-center dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-800"
             >
               Log Out
             </button>
           ) : (
             <Link
-              href="/login"
+              href="/auth/login"
               className="text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-4 py-2 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
             >
               Log In
@@ -65,7 +68,7 @@ const Navbar = ({ isAuthenticated, onLogout }) => {
             </li>
             <li>
               <Link
-                href="/perfil"
+                href="/profile"
                 className="block py-2 px-3 text-gray-900 rounded-sm transition duration-300 ease-in-out hover:bg-gray-300 hover:text-primary-700 md:hover:bg-transparent md:hover:text-primary-700 md:p-0 dark:text-white dark:hover:bg-gray-700 dark:hover:text-primary-300 md:dark:hover:bg-transparent"
               >
                 Profile
@@ -77,5 +80,4 @@ const Navbar = ({ isAuthenticated, onLogout }) => {
     </nav>
   );
 };
-
 export default Navbar;

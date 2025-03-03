@@ -9,7 +9,7 @@ export async function POST(
     const data = await signIn({ email: request?.email, password: request?.password })
 
     const cookie = serialize('session', data.token, {
-      httpOnly: true,
+      httpOnly: false,
       secure: process.env.NODE_ENV === 'production',
       maxAge: 60 * 60 * 24 * 7, // One week
       path: '/',

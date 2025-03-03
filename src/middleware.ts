@@ -6,7 +6,7 @@ import { cookies } from 'next/headers'
 const protectedRoutes = ['/profile', '/success/[session]', '/details/[country]']
 const publicRoutes = ['/auth/login', '/auth/signup', '/']
 
-export async function middleware(req: NextRequest) {
+export async function middleware (req: NextRequest) {
   try {
     // 2. Check if the current route is protected or public
     const path = req.nextUrl.pathname
@@ -35,8 +35,6 @@ export async function middleware(req: NextRequest) {
     ) {
       return NextResponse.redirect(new URL('/', req.nextUrl))
     }
-
-    return NextResponse.next()
   } catch {
     (await cookies()).delete('session')
     return NextResponse.redirect(new URL('/auth/login', req.nextUrl))

@@ -6,6 +6,7 @@ import "./globals.css";
 import Navbar from "./components/Navbar";
 import { usePathname } from "next/navigation";
 import MetadataC from "./components/Metadata";
+import AppWrapper from './components/AppWrapper';
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -35,8 +36,10 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <MetadataC {...metadata} />
-        {showHeader && <Navbar />}
-        {children}
+        <AppWrapper>
+          {showHeader && <Navbar />}
+          {children}
+        </AppWrapper>
       </body>
     </html>
   );
