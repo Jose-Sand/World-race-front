@@ -18,6 +18,7 @@
     "jose": "^6.0.7",
     "js-cookie": "^3.0.5",
     "next": "15.1.7",
+    "nextjs-toast-notify": "^1.35.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-select": "^5.10.0",

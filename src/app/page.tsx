@@ -6,6 +6,8 @@ import { config } from "@/utils/config";
 import { CheckoutResponse, Countries, CountryTable } from "./lib/definitions";
 import { socket } from "@/socket";
 import { countriesFlags } from "@/utils/icon";
+import { useAuth } from "@/context/auth.context";
+import Link from "next/link";
 
 const stripePromise = loadStripe(config.stripeSecretKey); // ⚡ Reemplaza con tu clave pública
 type SelectedCountryType = { value: string; label: string; amount: number };
@@ -16,6 +18,7 @@ export default function Home() {
   const [countries, setCountries] = useState<CountryTable[]>([]);
   const [isConnected, setIsConnected] = useState(false);
   const [transport, setTransport] = useState("N/A");
+  const {isAuthenticated} = useAuth();
 
   const loadCountriesTable = useCallback(async ()=>{
     const response = await fetch(`${config.worldApi}/countries/first-ten`);
@@ -60,13 +63,11 @@ export default function Home() {
       socket.io.engine.on("upgrade", (transport) => {
         setTransport(transport.name);
       });
-      console.log("Connected");
     }
 
     function onDisconnect() {
       setIsConnected(false);
       setTransport("N/A");
-      console.log("disconnected")
     }
 
     socket.on("connect", onConnect);
@@ -111,49 +112,63 @@ export default function Home() {
         Donate to your country and help it reach the top!
       </p>
 
-      <div className="mt-4 w-64">
-        <label htmlFor="country" className="block text-lg mb-2">
-          Select your country:
-        </label>
-        <Select
-          id="country"
-          options={countries}
-          value={selectedCountry}
-          onChange={setSelectedCountry}
-          placeholder="Search for a country..."
-          className="text-black"
-        />
-      </div>
+      {
+        isAuthenticated ? (
+          <>
+            <div className="mt-4 w-64">
+              <label htmlFor="country" className="block text-lg mb-2">
+                Select your country:
+              </label>
+              <Select
+                id="country"
+                options={countries}
+                value={selectedCountry}
+                onChange={setSelectedCountry}
+                placeholder="Search for a country..."
+                className="text-black"
+              />
+            </div>
 
-      <div className="mt-4 w-64">
-        <label htmlFor="country" className="block text-lg mb-2">
-          Amount
-        </label>
-        <input
-          type="text"
-          id="amount"
-          value={`${amount}`}
-          onChange={(e) => {
-            if (!e.target.value) {
-              setAmount(0);
-              return;
-            }
-            if(isNaN(Number(e.target.value))) return;
-            setAmount(Number(e.target.value))
-          }}
-          placeholder="Enter the amount..."
-          className="w-full px-3 py-2 rounded-lg bg-gray-800 text-white
-          focus:outline-none focus:ring focus:border-blue-300"
-        />
-      </div>
+            <div className="mt-4 w-64">
+              <label htmlFor="country" className="block text-lg mb-2">
+                Amount
+              </label>
+              <input
+                type="text"
+                id="amount"
+                value={`${amount}`}
+                onChange={(e) => {
+                  if (!e.target.value) {
+                    setAmount(0);
+                    return;
+                  }
+                  if(isNaN(Number(e.target.value))) return;
+                  setAmount(Number(e.target.value))
+                }}
+                placeholder="Enter the amount..."
+                className="w-full px-3 py-2 rounded-lg bg-gray-800 text-white
+                focus:outline-none focus:ring focus:border-blue-300"
+              />
+            </div>
 
-      <button
-        onClick={handleDonate}
-        className="mt-4 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-md disabled:opacity-50"
-        disabled={!selectedCountry}
-      >
-        {selectedCountry ? `Donate to ${selectedCountry.label}` : "Donate Now"}
-      </button>
+            <button
+              onClick={handleDonate}
+              className="mt-4 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-md disabled:opacity-50"
+              disabled={!selectedCountry}
+            >
+              {selectedCountry ? `Donate to ${selectedCountry.label}` : "Donate Now"}
+            </button>
+          </>
+        ) : (
+          <Link
+            href="/auth/login"
+            className="mt-3 text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-4 py-2 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+          >
+            Log In to donate
+          </Link>
+        )
+      }
+
 
       <h2 className="mt-6 text-2xl font-semibold">🌍 Global Ranking</h2>
       <div className="mt-4 w-full max-w-md">

@@ -6,13 +6,14 @@ import { useRouter } from 'next/navigation';
 type AuthType = {
   isAuthenticated: boolean,
   setIsAuthenticated: (value: boolean) => void,
-  logout: () => void
-
+  logout: () => void,
+  getToken: () => void,
 }
 const initialData: AuthType = {
   isAuthenticated: false,
   setIsAuthenticated: () => { },
-  logout: () => { }
+  logout: () => { },
+  getToken: () => { },
 }
 
 const AuthContext = createContext(initialData);
@@ -20,18 +21,17 @@ const AuthContext = createContext(initialData);
 const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const route = useRouter();
-  useEffect(()=>{
-    const getToken = async ()=>{
-
-      const jwt = Cookies.get('session');
-      if(jwt){
-        setIsAuthenticated(true);
-      } else {
-        setIsAuthenticated(false);
-      }
+  const getToken = useCallback(()=>{
+    const jwt = Cookies.get('session');
+    if(jwt){
+      setIsAuthenticated(true);
+    } else {
+      setIsAuthenticated(false);
     }
+  },[])
+  useEffect(()=>{
     getToken();
-  }, [])
+  }, [getToken])
 
   const logout = useCallback(()=>{
     Cookies.remove('session');
@@ -41,7 +41,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, setIsAuthenticated, logout }}>
+    <AuthContext.Provider value={{ isAuthenticated, setIsAuthenticated, logout, getToken }}>
       {children}
     </AuthContext.Provider>
   );
