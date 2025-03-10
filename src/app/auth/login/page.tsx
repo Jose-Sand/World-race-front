@@ -3,10 +3,12 @@ import { FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image';
 import Link from 'next/link';
+import { useAuth } from '@/context/auth.context';
+import { toast } from 'nextjs-toast-notify';
 
 export default function LoginPage() {
   const router = useRouter()
-
+  const {getToken} = useAuth();
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
@@ -20,9 +22,12 @@ export default function LoginPage() {
     })
 
     if (response.ok) {
-      router.push('/profile')
+      getToken();
+      router.push('/')
     } else {
       // Handle errors
+      const data = await response.json();
+      toast.error(data.error.message || 'Error logging in');
     }
   }
 

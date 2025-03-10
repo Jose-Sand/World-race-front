@@ -2,11 +2,12 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useAuth } from "@/context/auth.context";
 
 export default function SignUpPage() {
   const router = useRouter();
+  const {getToken} = useAuth();
   const [isTermsOpen, setIsTermsOpen] = useState(false);
-
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -14,6 +15,8 @@ export default function SignUpPage() {
 
 
     const formData = new FormData(event.currentTarget);
+    const name = formData.get("name");
+    const lastName = formData.get("lastName");
     const email = formData.get("email");
     const password = formData.get("password");
     const termsAccepted = formData.get("terms");
@@ -22,15 +25,15 @@ export default function SignUpPage() {
       alert("You must accept the Terms and Conditions to continue.");
       return;
     }
-
     const response = await fetch("/api/auth/signup", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ name, lastName, email, password }),
     });
 
     if (response.ok) {
-      router.push("/profile");
+      getToken();
+      router.push("/");
     } else {
       // Handle errors
     }

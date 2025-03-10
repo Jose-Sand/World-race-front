@@ -65,3 +65,35 @@ export type CountryTable = {
   amount: number;
   code?: string;
 }
+
+export type UserResponse = {
+  id: string;
+  name: string;
+  lastName: string;
+  email: string;
+  isActive: boolean;
+  countryName: string;
+  phone: null;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: null;
+  role: Role;
+}
+
+type Role = {
+  id: number;
+  name: string;
+}
+
+export type SignUpType = {
+  name: string;
+  lastName: string;
+  email: string;
+  password: string;
+  id?: string;
+}
+
+export type SignInType = {
+  email: string;
+  password: string;
+}
