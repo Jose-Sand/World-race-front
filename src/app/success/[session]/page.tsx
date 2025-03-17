@@ -1,20 +1,44 @@
 "use client";
-
+import { DateTime } from 'luxon';
 import { useParams } from "next/navigation";
+import { useState } from 'react';
+import { useEffect } from 'react';
 
 export default function SuccessPage() {
   const params = useParams();
-  console.log('session', params.session);
+  const [countdown, setCountdown] = useState(30);
 
-  const handleDownload = () => {
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCountdown((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          window.location.href = '/';
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  const handleDownload = async() => {
     // Simula la descarga del recibo en PDF
-    const pdfUrl = "/sample-receipt.pdf"; // Reemplaza con la URL real
-    const link = document.createElement("a");
-    link.href = pdfUrl;
-    link.download = "Receipt.pdf";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const offset = DateTime.now().toFormat('ZZ');
+    const response = await fetch('/api/payments/download-certificate', {
+      method: 'POST',
+      body: JSON.stringify({ paymentId: params.session, offset }),
+    });
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `certification-${params.session}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
   };
 
   return (
@@ -29,7 +53,7 @@ export default function SuccessPage() {
         Download Certificate
       </button>
 
-      <p className="mt-4 text-gray-400">You will be redirected to the homepage in a few seconds...</p>
+      <p className="mt-4 text-gray-400">You will be redirected to the homepage in a {countdown} seconds...</p>
     </div>
   );
 }
