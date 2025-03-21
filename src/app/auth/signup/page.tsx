@@ -1,5 +1,5 @@
 "use client";
-import { FormEvent, useState } from "react";
+import { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/context/auth.context";
@@ -7,7 +7,6 @@ import { useAuth } from "@/context/auth.context";
 export default function SignUpPage() {
   const router = useRouter();
   const {getToken} = useAuth();
-  const [isTermsOpen, setIsTermsOpen] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -110,26 +109,12 @@ export default function SignUpPage() {
                 <div className="ml-3 text-sm">
                   <label htmlFor="terms" className="text-gray-500 dark:text-gray-300">
                     I accept the {" "}
-                    <button type="button" onClick={() => setIsTermsOpen(true)} className="text-primary-600 hover:underline dark:text-primary-500">
+                    <a href="/pdf/terms-and-conditions.pdf" target="_blank" className="text-primary-600 hover:underline dark:text-primary-500">
                       Terms and Conditions
-                    </button>
+                    </a>
                   </label>
                 </div>
               </div>
-
-
-                    {/* Modal de Términos y Condiciones */}
-              {isTermsOpen && (
-                <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
-                  <div className="bg-white p-6 rounded-lg shadow-lg w-3/4 md:w-1/2 lg:w-1/3">
-                    <h2 className="text-lg font-bold mb-4">Terms and Conditions</h2>
-                    <p className="text-sm text-gray-600">
-                      Here you can add your terms and conditions. This is just placeholder text.
-                    </p>
-                    <button onClick={() => setIsTermsOpen(false)} className="mt-4 w-full px-4 py-2 bg-red-500 text-white rounded-lg">Close</button>
-                  </div>
-                </div>
-              )}
 
               <button
                 type="submit"
