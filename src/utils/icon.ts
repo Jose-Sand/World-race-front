@@ -307,7 +307,7 @@ export const countriesFlags = [
   },
   {
     "country": "Canadá",
-    "countryCode": 1,
+    "countryCode": '1-c',
     "code": "CA",
     "flag": "https://flagcdn.com/ca.svg",
     "emoji": "🇨🇦",
@@ -1636,6 +1636,15 @@ export const countriesFlags = [
     "emoji": "🇺🇬",
     "latinAmerica": false,
     "phoneLength": 7,
+  },
+  {
+    "country": "United States",
+    "countryCode": '1-u',
+    "code": "US",
+    "flag": "https://flagcdn.com/us.svg",
+    "emoji": "🇺🇸",
+    "latinAmerica": true,
+    "phoneLength": 8,
   },
   {
     "country": "Uruguay",
