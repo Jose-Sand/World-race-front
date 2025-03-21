@@ -10,6 +10,9 @@ export async function middleware (req: NextRequest) {
   try {
     // 2. Check if the current route is protected or public
     const path = req.nextUrl.pathname
+    console.log('path', path);
+    if(path.includes('.pdf'))
+      return NextResponse.next()
     const isProtectedRoute = protectedRoutes.includes(path)
     const isPublicRoute = publicRoutes.includes(path)
 
